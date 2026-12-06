@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexaWeb Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#071426;color:white}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #233750}
+.logo{font-size:25px;font-weight:bold;color:#fff}
+.logo span{color:#3997ff}
+header a{color:#a9c4e2;text-decoration:none}
+main{max-width:1200px;margin:auto;padding:35px 20px}
+h1{font-size:32px;margin-bottom:10px}
+.intro{color:#9eb2ca;line-height:1.6;margin-bottom:30px}
+.workspace{display:grid;grid-template-columns:340px 1fr;gap:22px}
+.panel,.preview-panel{background:#102238;border:1px solid #263e59;border-radius:14px;padding:22px}
+h2{font-size:18px;margin-top:0}
+label{display:block;font-size:13px;color:#b9cce2;margin:18px 0 8px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #344e6c;border-radius:8px;background:#091a2c;color:white;font-size:14px}
+textarea{height:120px;resize:vertical}
+button{padding:13px 17px;border:0;border-radius:8px;background:#238cff;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#0874e5}
+.generate{width:100%;margin-top:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.preview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.preview-top span{color:#a8bed8;font-size:13px}
+iframe{width:100%;height:570px;border:1px solid #344e6c;border-radius:9px;background:white}
+#status{color:#8dbfff;font-size:13px;margin-top:12px;line-height:1.5}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}iframe{height:500px}header{padding:18px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Nexa<span>Web</span> Studio</div>
+  <a href="index.html">← Main website</a>
+</header>
+
+<main>
+  <h1>Build Your Website</h1>
+  <p class="intro">Describe your idea, choose a website type and create your first website preview with NexaWeb.</p>
+
+  <div class="workspace">
+    <section class="panel">
+      <h2>Website details</h2>
+
+      <label for="siteName">Website or business name</label>
+      <input id="siteName" placeholder="Example: Royal Restaurant">
+
+      <label for="siteType">Choose website type</label>
+      <select id="siteType">
+        <option value="business">Business website</option>
+        <option value="restaurant">Restaurant website</option>
+        <option value="portfolio">Personal portfolio</option>
+        <option value="store">Online store</option>
+      </select>
+
+      <label for="description">Describe your website idea</label>
+      <textarea id="description" placeholder="Example: A modern restaurant website that shows our menu and allows customers to contact us."></textarea>
+
+      <button class="generate" onclick="generateWebsite()">Generate Website Preview →</button>
+      <p id="status">Your website preview will appear on the right.</p>
+    </section>
+
+    <section class="preview-panel">
+      <div class="preview-top">
+        <h2>Live Website Preview</h2>
+        <span>Preview window</span>
+      </div>
+
+      <div class="actions">
+        <button onclick="downloadWebsite()">Download HTML</button>
+      </div>
+
+      <iframe id="preview" title="Generated website preview"></iframe>
+    </section>
+  </div>
+</main>
+
+<script>
+let generatedCode = "";
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, function(character) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[character];
+  });
+}
+
+function generateWebsite() {
+  const name = document.getElementById("siteName").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const type = document.getElementById("siteType").value;
+  const status = document.getElementById("status");
+
+  if (!name || !description) {
+    status.textContent = "Please enter your website name and describe your idea.";
+    return;
+  }
+
+  const safeName = escapeHTML(name);
+  const safeDescription = escapeHTML(description);
+
+  const content = {
+    business: {
+      heading: "Welcome to " + safeName,
+      subtitle: safeDescription,
+      first: "Our Services",
+      second: "Why Choose Us",
+      third: "Contact Our Team"
+    },
+    restaurant: {
+      heading: "Welcome to " + safeName,
+      subtitle: safeDescription,
+      first: "Our Menu",
+      second: "Fresh Food, Great Taste",
+      third: "Visit Us"
+    },
+    portfolio: {
+      heading: "Hello, I'm " + safeName,
+      subtitle: safeDescription,
+      first: "My Work",
+      second: "About Me",
+      third: "Get In Touch"
+    },
+    store: {
+      heading: "Discover " + safeName,
+      subtitle: safeDescription,
+      first: "Featured Products",
+      second: "Shop With Confidence",
+      third: "Contact Us"
+    }
+  };
+
+  const details = content[type];
+
+  generatedCode = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${safeName}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#17253a;background:#f5f8fc}
+header{padding:22px 8%;background:#101f36;color:white;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;margin-left:18px}
+.hero{text-align:center;padding:100px 20px;background:linear-gradient(135deg,#123a68,#2789ed);color:white}
+.hero h1{font-size:clamp(35px,6vw,58px)}
+.hero p{max-width:650px;margin:20px auto;line-height:1.7}
+button{background:#fff;color:#176ac1;padding:14px 25px;border:0;border-radius:7px;font-weight:bold}
+section{padding:55px 8%;text-align:center}
+.cards{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:25px}
+.card{background:white;padding:25px;border-radius:12px;width:230px;box-shadow:0 4px 18px #14263a12}
+footer{background:#101f36;color:white;padding:25px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<strong>${safeName}</strong>
+<nav><a href="#services">Explore</a><a href="#contact">Contact</a></nav>
+</header>
+<div class="hero">
+<h1>${details.heading}</h1>
+<p>${details.subtitle}</p>
+<button onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Started</button>
+</div>
+<section id="services">
+<h2>${details.first}</h2>
+<div class="cards">
+<div class="card"><h3>Quality</h3><p>Discover what makes us different.</p></div>
+<div class="card"><h3>Experience</h3><p>Created with your needs in mind.</p></div>
+<div class="card"><h3>Excellence</h3><p>We aim to deliver a great experience.</p></div>
+</div>
+</section>
+<section>
+<h2>${details.second}</h2>
+<p>${safeDescription}</p>
+</section>
+<section id="contact">
+<h2>${details.third}</h2>
+<p>We would love to hear from you.</p>
+</section>
+<footer>© ${new Date().getFullYear()} ${safeName}. All rights reserved.</footer>
+</body>
+</html>`;
+
+  document.getElementById("preview").srcdoc = generatedCode;
+  status.textContent = "Your website preview has been generated! You can download the HTML file.";
+}
+
+function downloadWebsite() {
+  const status = document.getElementById("status");
+
+  if (!generatedCode) {
+    status.textContent = "Generate a website preview before downloading.";
+    return;
+  }
+
+  const file = new Blob([generatedCode], {type:"text/html"});
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "my-nexaweb-site.html";
+  link.click();
+  URL.revokeObjectURL(url);
+  status.textContent = "Your HTML download has started.";
+}
+</script>
+
+</body>
+</html>
